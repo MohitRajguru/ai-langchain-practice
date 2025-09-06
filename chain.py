@@ -1,0 +1,29 @@
+from langchain_core.messages import HumanMessage
+from langchain_core.output_parsers import BaseOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_ollama import ChatOllama
+import  os
+
+
+chat_model = ChatOllama(model="llama3.2")
+
+class CommaSeparatedListOutputParser(BaseOutputParser):
+    def parse(self, text: str):
+        return text.strip().split(", ")
+
+template = """
+            You are a helpful assistant who generates comma separated lists.
+            A user will pass in a category, and you should generate 5 objects in that category in a comma separated list.
+            ONLY return a comma separated list, and nothing more.
+            """
+human_template = "{text}"
+
+chat_prompt = ChatPromptTemplate.from_messages([
+    ("system", template),
+    ("human", human_template),
+])
+
+chain = chat_prompt | chat_model | CommaSeparatedListOutputParser()
+result = chain.invoke({"text": "colors"})
+
+print(result)
